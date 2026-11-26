@@ -87,23 +87,11 @@ KeyDirNode *db_put(BitCaskHandle *handler, char *key, char *value) {
     if (handler == NULL) {
         return NULL;
     }
-
-    // check if file_size reached threshold
-
-
-    if (handler->active_file_size >= FILE_SIZE_THRESHOLD) {
-        change_active_file(handler);
-    }
-
     // fixed byte fields
     uint32_t tstamp = (uint32_t)time(NULL);
     uint32_t ksz = (uint32_t)strlen(key);
     uint32_t value_sz = (uint32_t)strlen(value);
     uint32_t crc = compute_crc32(&tstamp, &ksz, &value_sz, (uint8_t *)key, (uint8_t *)value);
-
-    // Go to the end of the file and store its size in bytes 
-    fseek(handler->active_file, 0, SEEK_END);
-    long file_size = ftell(handler->active_file);
 
 
     // Each entry consists of the following sequance of bytes
@@ -114,7 +102,7 @@ KeyDirNode *db_put(BitCaskHandle *handler, char *key, char *value) {
     // Starting counting from the start of the binary file we have the bytes of the whole file plus a fixed length of 16 bytes = 128 bits = fixed_length
     // fixed_length plus ksz  gives us the starting position of value
     int fixed_length = 16; // bytes
-    uint64_t entry_offset = file_size + 16 + ksz;
+    uint64_t entry_offset = handler->active_file_size + 16 + ksz;
     fwrite(&crc, sizeof(uint32_t), 1, handler->active_file);
     fwrite(&tstamp, sizeof(uint32_t), 1, handler->active_file);
     fwrite(&ksz, sizeof(uint32_t), 1, handler->active_file);
@@ -130,7 +118,7 @@ KeyDirNode *db_put(BitCaskHandle *handler, char *key, char *value) {
             return NULL;
         }
     }
-    
+
     handler->active_file_size += record_size;
     KeyDirNode *node = (KeyDirNode *)malloc(sizeof(KeyDirNode));
     node->tstamp = (uint32_t *)malloc(sizeof(uint32_t));
