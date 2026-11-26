@@ -3,24 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct KeyDirNode {
-    // entry data
-    uint32_t file_id;
-    uint32_t *tstamp;
-    uint32_t *ksz;
-    uint32_t *value_sz;
-    uint8_t *key;
-    uint64_t *value_offset;
-    // entry metadata
-    uint32_t hash;
-    struct KeyDirNode *next;
-} KeyDirNode;
-
-typedef struct  {
-    KeyDirNode **buckets;
-    size_t capacity;
-    size_t length;
-} KeyDir;
+#include "keydir.h"
 
 KeyDir *create_table() {
     KeyDir *table = (KeyDir *)malloc(sizeof(KeyDir));
@@ -63,7 +46,7 @@ void destroy(KeyDir *table) {
     free(table);
 }
 
-uint32_t hashcode(uint8_t *key, uint32_t ksz) {
+uint32_t hashcode(const uint8_t *key, uint32_t ksz) {
     uint32_t hash = 0;
     for (uint32_t i = 0; i < ksz; i++) {
         hash = 31 * hash + key[i];
@@ -151,7 +134,7 @@ void put(KeyDir *table, KeyDirNode *node) {
 
 
 
-KeyDirNode *get(KeyDir *table, uint8_t *key, uint32_t ksz) {
+KeyDirNode *get(KeyDir *table, const uint8_t *key, uint32_t ksz) {
     uint32_t hashed_key = hashcode(key, ksz);
     int bucket_number = hashed_key % table->capacity;
     KeyDirNode *bucket = table->buckets[bucket_number];
@@ -169,4 +152,30 @@ KeyDirNode *get(KeyDir *table, uint8_t *key, uint32_t ksz) {
         curr = curr->next;
     }
     return NULL;
+}
+
+int remove_key(KeyDir *table, const uint8_t *key, uint32_t ksz) {
+    uint32_t hashed_key = hashcode(key, ksz);
+    size_t bucket_number = hashed_key % table->capacity;
+    KeyDirNode **bucket = &table->buckets[bucket_number];
+
+    while (*bucket != NULL) {
+        KeyDirNode *node = *bucket;
+        if (node->hash == hashed_key && *node->ksz == ksz &&
+            memcmp(node->key, key, ksz) == 0) {
+            *bucket = node->next;
+            free(node->tstamp);
+            free(node->ksz);
+            free(node->value_sz);
+            free(node->key);
+            free(node->value_offset);
+            free(node);
+            table->length--;
+            return 1;
+        }
+
+        bucket = &node->next;
+    }
+
+    return 0;
 }
