@@ -83,9 +83,9 @@ BitCaskHandle *create_handler(char *directory) {
 }
 
 
-KeyDirNode *db_put(BitCaskHandle *handler, char *key, char *value) {
+int db_put(BitCaskHandle *handler, char *key, char *value) {
     if (handler == NULL) {
-        return NULL;
+        return -1;
     }
     // fixed byte fields
     uint32_t tstamp = (uint32_t)time(NULL);
@@ -115,7 +115,7 @@ KeyDirNode *db_put(BitCaskHandle *handler, char *key, char *value) {
 
     if (handler->active_file_size + record_size >= FILE_SIZE_THRESHOLD) {
         if (change_active_file(handler) != 0) {
-            return NULL;
+            return -1;
         }
     }
 
@@ -127,7 +127,6 @@ KeyDirNode *db_put(BitCaskHandle *handler, char *key, char *value) {
     node->value_offset = (uint64_t *)malloc(sizeof(uint64_t));
     node->key = (uint8_t *)malloc(ksz);
 
-    node->file_id = handler->active_file_id;
     *node->tstamp = tstamp;
     *node->ksz = ksz;
     *node->value_sz = value_sz;
@@ -135,7 +134,8 @@ KeyDirNode *db_put(BitCaskHandle *handler, char *key, char *value) {
     memcpy(node->key, key, ksz);
 
     put(handler->keydir, node);
-    return node;
+    node->file_id = handler->active_file_id;
+    return 1;
 }
 
 // TODO handle error return values better
