@@ -22,3 +22,11 @@ Every record is serialized sequentially to disk in the following binary format:
 ```
 Note that the crc field can be any number of bytes based on the choosen algorithm
 
+
+
+## Benchmarks
+
+| Operation | Operations | Time | Throughput |
+| --- | ---: | ---: | ---: |
+| Write | 10,000 | 0.031 s | 318,005 ops/s |
+| Read | 10,000 | 0.093 s | 107,074 ops/s |
