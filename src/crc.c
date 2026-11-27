@@ -30,7 +30,7 @@ uint32_t compute_crc32(const uint32_t *tstamp, const uint32_t *ksz, const uint32
     }
 
     // value_sz iteration
-    for (int i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < 4; i++) {
         const uint8_t *byte = (const uint8_t *)(value_sz) + i;
         crc ^= *byte;
         for (int j = 0; j < 8; j++) {
@@ -43,7 +43,7 @@ uint32_t compute_crc32(const uint32_t *tstamp, const uint32_t *ksz, const uint32
     }
 
     // key iteration
-    for (int i = 0; i < *ksz; i++) {
+    for (uint32_t i = 0; i < *ksz; i++) {
         const uint8_t *byte = (const uint8_t *)(key) + i;
         crc ^= *byte;
         for (int j = 0; j < 8; j++) {
