@@ -30,3 +30,16 @@ Note that the crc field can be any number of bytes based on the choosen algorith
 | --- | ---: | ---: | ---: |
 | Write | 10,000 | 0.031 s | 318,005 ops/s |
 | Read | 10,000 | 0.093 s | 107,074 ops/s |
+
+
+## API
+
+The public API maps to the operations described in the Bitcask paper:
+
+| Bitcask API | Paper operation |
+| --- | --- |
+| `create_handler(char *directory)` | `open(directory)` |
+| `db_put(BitCaskHandle *handler, char *key, char *value)` | `put(handler, key, value)` |
+| `db_get(BitCaskHandle *handler, char *key)` | `get(handler, key)` |
+| `db_delete(BitCaskHandle *handler, const char *key)` | `delete(handler, key)` |
+| `destroy_handler(BitCaskHandle *handler)` | `close(handler)` |
