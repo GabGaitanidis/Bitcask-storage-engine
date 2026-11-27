@@ -1,0 +1,15 @@
+# Compiled binaries and objects
+*.o
+*.a
+*.so
+*.dylib
+bitcask_test
+*.dSYM/
+
+# Runtime database test files
+test_db/
+*.data
+
+# macOS / Editor
+.DS_Store
+.vscode/

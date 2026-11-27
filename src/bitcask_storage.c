@@ -16,6 +16,7 @@ int read_file_records(const char *filepath, uint32_t file_id, KeyDir *keydir) {
     uint32_t key_size;
     uint32_t value_size;
     uint64_t current_offset = 0;
+
     while (fread(&crc, sizeof(uint32_t), 1, file) == 1) {
         if (fread(&tstamp, sizeof(uint32_t), 1, file) != 1 ||
             fread(&key_size, sizeof(uint32_t), 1, file) != 1 ||
@@ -34,6 +35,13 @@ int read_file_records(const char *filepath, uint32_t file_id, KeyDir *keydir) {
             free(key_buffer);
             fclose(file);
             return -1;
+        }
+
+        if (value_size == UINT32_MAX) {
+            remove_key(keydir, key_buffer, key_size);
+            free(key_buffer);
+            current_offset += (4 * sizeof(uint32_t)) + key_size;
+            continue;
         }
 
         if (fseek(file, (long)value_size, SEEK_CUR) != 0) {

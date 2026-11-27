@@ -1,6 +1,6 @@
 #include "crc.h"
 
-uint32_t compute_crc32(uint32_t *tstamp, uint32_t *ksz, uint32_t *value_sz, uint8_t *key, uint8_t *value) {
+uint32_t compute_crc32(const uint32_t *tstamp, const uint32_t *ksz, const uint32_t *value_sz, const uint8_t *key, const uint8_t *value) {     
     uint32_t crc = 0xFFFFFFFF;
     
     // tstamp iteration

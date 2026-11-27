@@ -41,6 +41,54 @@ void *destroy_handler(BitCaskHandle *handler) {
     return NULL;
 }
 
+
+
+
+static int cmp_u32(const void *a, const void *b) {
+    uint32_t ua = *(const uint32_t *)a;
+    uint32_t ub = *(const uint32_t *)b;
+    return (ua > ub) - (ua < ub);
+}
+
+static int recover_keydir(BitCaskHandle *handler) {
+    rewinddir(handler->dir);
+
+    size_t cap = 16, count = 0;
+    uint32_t *ids = (uint32_t *)malloc(cap * sizeof(uint32_t));
+    if (!ids) return -1;
+
+    struct dirent *entry;
+    while ((entry = readdir(handler->dir)) != NULL) {
+        uint32_t id;
+        char extra;
+        if (sscanf(entry->d_name, "%u.data%c", &id, &extra) == 1) {
+            if (count == cap) {
+                cap *= 2;
+                uint32_t *tmp = (uint32_t *)realloc(ids, cap * sizeof(uint32_t));
+                if (!tmp) { free(ids); return -1; }
+                ids = tmp;
+            }
+            ids[count++] = id;
+        }
+    }
+
+    qsort(ids, count, sizeof(uint32_t), cmp_u32);
+
+    char filepath[512];
+    for (size_t i = 0; i < count; i++) {
+        snprintf(filepath, sizeof(filepath), "%s/%u.data", handler->dir_path, ids[i]);
+        if (read_file_records(filepath, ids[i], handler->keydir) != 0) {
+            free(ids);
+            return -1;
+        }
+    }
+
+    free(ids);
+    return 0;
+}
+
+
+
 // Initialize bitcask instance
 BitCaskHandle *create_handler(char *directory) {
     if (directory == NULL) {
@@ -72,14 +120,18 @@ BitCaskHandle *create_handler(char *directory) {
         return NULL;
     }
     
-    // Initialize instances hashmap
+    // Initialize hashmap instance
     handler->keydir = create_table();
     if (handler->keydir == NULL) {
         destroy_handler(handler);
         return NULL;
     }  
 
-    
+    if (recover_keydir(handler) != 0) {
+        destroy_handler(handler);
+        return NULL;
+    }
+
     return handler;
 }
 

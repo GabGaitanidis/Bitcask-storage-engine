@@ -30,6 +30,7 @@ void destroy(KeyDir *table) {
 
     for (size_t i = 0; i < table->capacity; i++) {
         KeyDirNode *node = table->buckets[i];
+        // check if there are more entries in the bucket
         while (node != NULL) {
             struct KeyDirNode *next = node->next;
             free(node->tstamp);
@@ -54,6 +55,7 @@ uint32_t hashcode(const uint8_t *key, uint32_t ksz) {
     return hash;
 }
 
+// If a node has a bucket number with another node then we chain them in a linked list with the first node being the one who was inserted first
 int put_on_next(KeyDirNode *bucket, KeyDirNode *node) {
     KeyDirNode *curr = bucket;
     while (curr != NULL) {
@@ -86,11 +88,13 @@ int put_on_next(KeyDirNode *bucket, KeyDirNode *node) {
 }
 
 void resize(KeyDir *table) {
+    // double pointers cause it shows to another pointers as well and we want to modify those 
     KeyDirNode **new_buckets = (KeyDirNode **)calloc(table->capacity*2, sizeof(KeyDirNode *));
     if (new_buckets == NULL) {
         return;
     }
 
+    // every time we resize capacity mul 2
     size_t new_capacity = table->capacity * 2;
     for (int i = 0; i < table->capacity; i++) {   
        KeyDirNode *curr = table->buckets[i];
