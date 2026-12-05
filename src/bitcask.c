@@ -332,3 +332,7 @@ int db_delete(BitCaskHandle *handler, const char *key) {
 
     return 0;
 }
+
+char *list_keys(BitCaskHandle *handler) {
+    return get_keys(handler->keydir);
+}

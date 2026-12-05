@@ -183,3 +183,34 @@ int remove_key(KeyDir *table, const uint8_t *key, uint32_t ksz) {
 
     return 0;
 }
+
+char *get_keys(KeyDir *table) {
+    size_t total_len = 1;
+    for (size_t i = 0; i < table->capacity; i++) {
+        KeyDirNode *curr = table->buckets[i];
+        while (curr != NULL) {
+            total_len += *curr->ksz + 1;
+            curr = curr->next;
+        }
+    }
+
+    char *keys = malloc(total_len);
+    if (keys == NULL) {
+        return NULL;
+    }
+
+    size_t pos = 0;
+    for (size_t i = 0; i < table->capacity; i++) {
+        KeyDirNode *curr = table->buckets[i];
+        while (curr != NULL) {
+            size_t klen = *curr->ksz;
+            memcpy(keys + pos, curr->key, klen);
+            pos += klen;
+            keys[pos++] = '\n';
+            curr = curr->next;
+        }
+    }
+    keys[pos] = '\0';
+
+    return keys;
+}

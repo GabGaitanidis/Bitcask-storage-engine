@@ -26,5 +26,7 @@ void destroy(KeyDir *table);
 void put(KeyDir *table, KeyDirNode *node);
 KeyDirNode *get(KeyDir *table, const uint8_t *key, uint32_t ksz);
 int remove_key(KeyDir *table, const uint8_t *key, uint32_t ksz);
+char *get_keys(KeyDir *table);
+
 
 #endif

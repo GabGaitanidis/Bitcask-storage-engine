@@ -8,5 +8,6 @@ void *destroy_handler(BitCaskHandle *handler);
 int db_put(BitCaskHandle *handler, char *key, char *value);
 char *db_get(BitCaskHandle *handler, char *key);
 int db_delete(BitCaskHandle *handler, const char *key);
+char *list_keys(BitCaskHandle *handler);
 
 #endif
